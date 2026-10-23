@@ -45,8 +45,17 @@ pak::pkg_install("glydet")
 
 Or from [GitHub](https://github.com/glycoverse/glydet):
 
+Install the latest releases of this package and its required Glycoverse
+dependencies together from GitHub:
+
 ``` r
-pak::pkg_install("glycoverse/glydet@*release")
+pak::pkg_install(c(
+  "glycoverse/glyrepr@*release",
+  "glycoverse/glyparse@*release",
+  "glycoverse/glydraw@*release",
+  "glycoverse/glymotif@*release",
+  "glycoverse/glydet@*release"
+))
 ```
 
 Or install the development version (NOT recommended):
