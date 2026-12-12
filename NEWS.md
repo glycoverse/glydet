@@ -1,4 +1,4 @@
-# glydet (development version)
+# glydet 0.15.0
 
 ## Breaking changes
 
