@@ -90,13 +90,12 @@ quantify_motifs(
 
 ## Value
 
-New `GlycomicSE` and `GlycoproteomicSE` inputs return a plain
-`SummarizedExperiment`; compatible legacy glyexp inputs preserve their
-legacy container type. The output contains motif quantifications.
-Instead of containing quantifications of individual glycans on each
-glycosite in each sample, the output assay contains quantifications of
-each motif on each glycosite in each sample (for glycoproteomics data)
-or motif quantifications in each sample (for glycomics data).
+A `SummarizedExperiment` object. The output contains motif
+quantifications. Instead of containing quantifications of individual
+glycans on each glycosite in each sample, the output assay contains
+quantifications of each motif on each glycosite in each sample (for
+glycoproteomics data) or motif quantifications in each sample (for
+glycomics data).
 
 [`rowData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html)
 includes a `trait` column with motif names and a `motif_structure`
@@ -133,13 +132,13 @@ glycoproteomics data.
 The input scale policy is the same as
 [`derive_traits()`](https://glycoverse.github.io/glydet/reference/derive_traits.md):
 only linear (`"raw"`) abundances are accepted, with an absent scale
-field treated as `"raw"` for legacy compatibility. Logarithmic and
-`"logx"` inputs are rejected before motif parsing or counting. No
-inverse transformation is performed. Use the original linear data, not
-relabeled transformed values. Output `scale` is always `"raw"`: relative
-quantification is an unlogged abundance-weighted motif count per glycan,
-while absolute quantification is an unlogged abundance-weighted sum in
-abundance times motif-count units.
+field treated as `"raw"`. Logarithmic and `"logx"` inputs are rejected
+before motif parsing or counting. No inverse transformation is
+performed. Use the original linear data, not relabeled transformed
+values. Output `scale` is always `"raw"`: relative quantification is an
+unlogged abundance-weighted motif count per glycan, while absolute
+quantification is an unlogged abundance-weighted sum in abundance times
+motif-count units.
 
 ## Relative and Absolute Motif Quantification
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## glydet 0.15.0
+
+### Breaking changes
+
+- [`add_meta_properties()`](https://glycoverse.github.io/glydet/reference/add_meta_properties.md),
+  [`derive_traits()`](https://glycoverse.github.io/glydet/reference/derive_traits.md),
+  and
+  [`quantify_motifs()`](https://glycoverse.github.io/glydet/reference/quantify_motifs.md)
+  no longer accept
+  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
+  inputs. Supply a `GlycomicSE` or `GlycoproteomicSE`. Trait and motif
+  results use `SummarizedExperiment`. (#35)
+
 ## glydet 0.14.0
 
 ### Breaking changes
