@@ -1,7 +1,6 @@
 test_that("derive_traits works for glycomics experiments", {
   # Construct a test experiment
   var_info <- tibble::tibble(
-    variable = c("V1", "V2", "V3"),
     glycan_structure = glyparse::parse_iupac_condensed(c(
       "Man(a1-2)Man(a1-2)Man(a1-3)[Man(a1-2)Man(a1-3)[Man(a1-2)Man(a1-6)]Man(a1-6)]Man(b1-4)GlcNAc(b1-4)GlcNAc(b1-", # Man9
       "GlcNAc(b1-2)Man(a1-3)[GlcNAc(b1-2)Man(a1-6)]Man(b1-4)GlcNAc(b1-4)[Fuc(a1-6)]GlcNAc(b1-", # core-fuc, bi-antennary
@@ -9,7 +8,6 @@ test_that("derive_traits works for glycomics experiments", {
     )),
     glycan_composition = glyrepr::as_glycan_composition(glycan_structure)
   )
-  sample_info <- tibble::tibble(sample = c("S1", "S2", "S3"))
   expr_mat <- matrix(
     c(1, 0, 1, 1, 1, 1, 1, 1, 0),
     nrow = 3,
@@ -18,12 +16,10 @@ test_that("derive_traits works for glycomics experiments", {
   )
   rownames(expr_mat) <- c("V1", "V2", "V3")
   colnames(expr_mat) <- c("S1", "S2", "S3")
-  exp <- glyexp::experiment(
+  exp <- glyexp::GlycomicSE(
     expr_mat,
-    sample_info,
-    var_info,
-    exp_type = "glycomics",
-    glycan_type = "N"
+    rowData = S4Vectors::DataFrame(var_info),
+    metadata = list(glycan_type = "N")
   )
 
   # Calculate derived traits
@@ -31,8 +27,7 @@ test_that("derive_traits works for glycomics experiments", {
     TFc = prop(nFc > 0),
     TC = prop(Tp == "complex")
   )
-  trait_exp <- derive_traits(as_test_se(exp), trait_fns) |>
-    glyexp::from_se()
+  trait_exp <- derive_traits(exp, trait_fns)
 
   # Test expr_mat
   expected_expr_mat <- matrix(
@@ -43,7 +38,7 @@ test_that("derive_traits works for glycomics experiments", {
   )
   rownames(expected_expr_mat) <- c("TFc", "TC")
   colnames(expected_expr_mat) <- c("S1", "S2", "S3")
-  expect_equal(trait_exp$expr_mat, expected_expr_mat)
+  expect_equal(SummarizedExperiment::assay(trait_exp), expected_expr_mat)
 
   # Test var_info
   expected_var_info <- tibble::tibble(
@@ -51,22 +46,24 @@ test_that("derive_traits works for glycomics experiments", {
     trait = c("TFc", "TC")
   )
   expect_equal(
-    trait_exp$var_info |> dplyr::select(-all_of("explanation")),
+    test_var_info(trait_exp) |> dplyr::select(-all_of("explanation")),
     expected_var_info
   )
-  expect_true("explanation" %in% colnames(trait_exp$var_info))
+  expect_true("explanation" %in% colnames(test_var_info(trait_exp)))
 
   # Test sample_info
-  expect_equal(trait_exp$sample_info, exp$sample_info)
+  expect_equal(
+    SummarizedExperiment::colData(trait_exp),
+    SummarizedExperiment::colData(exp)
+  )
 
   # Test meta_data
-  expect_equal(trait_exp$meta_data$exp_type, "traitomics")
+  expect_equal(S4Vectors::metadata(trait_exp)$exp_type, "traitomics")
 })
 
 test_that("derive_traits works for glycoproteomics experiments", {
   # Construct a test experiment
   var_info <- tibble::tibble(
-    variable = paste0("V", 1:6),
     protein = rep(c("P1", "P2"), each = 3),
     protein_site = rep(c(10L, 20L), each = 3),
     glycan_structure = rep(
@@ -79,7 +76,6 @@ test_that("derive_traits works for glycoproteomics experiments", {
     ),
     glycan_composition = glyrepr::as_glycan_composition(glycan_structure)
   )
-  sample_info <- tibble::tibble(sample = paste0("S", 1:3))
   expr_mat <- matrix(
     # Site 1
     c(
@@ -109,12 +105,10 @@ test_that("derive_traits works for glycoproteomics experiments", {
   )
   rownames(expr_mat) <- paste0("V", 1:6)
   colnames(expr_mat) <- paste0("S", 1:3)
-  exp <- glyexp::experiment(
+  exp <- glyexp::GlycoproteomicSE(
     expr_mat,
-    sample_info,
-    var_info,
-    exp_type = "glycoproteomics",
-    glycan_type = "N"
+    rowData = S4Vectors::DataFrame(var_info),
+    metadata = list(glycan_type = "N")
   )
 
   # Calculate derived traits
@@ -122,8 +116,7 @@ test_that("derive_traits works for glycoproteomics experiments", {
     TFc = prop(nFc > 0),
     TC = prop(Tp == "complex")
   )
-  trait_exp <- derive_traits(as_test_se(exp), trait_fns) |>
-    glyexp::from_se()
+  trait_exp <- derive_traits(exp, trait_fns)
 
   # Test expr_mat
   expected_expr_mat <- matrix(
@@ -139,7 +132,7 @@ test_that("derive_traits works for glycoproteomics experiments", {
     "P2-20-TC"
   )
   colnames(expected_expr_mat) <- paste0("S", 1:3)
-  expect_equal(trait_exp$expr_mat, expected_expr_mat)
+  expect_equal(SummarizedExperiment::assay(trait_exp), expected_expr_mat)
 
   # Test var_info
   expected_var_info <- tibble::tibble(
@@ -149,22 +142,24 @@ test_that("derive_traits works for glycoproteomics experiments", {
     trait = c("TFc", "TC", "TFc", "TC")
   )
   expect_equal(
-    trait_exp$var_info |> dplyr::select(-all_of("explanation")),
+    test_var_info(trait_exp) |> dplyr::select(-all_of("explanation")),
     expected_var_info
   )
-  expect_true("explanation" %in% colnames(trait_exp$var_info))
+  expect_true("explanation" %in% colnames(test_var_info(trait_exp)))
 
   # Test sample_info
-  expect_equal(trait_exp$sample_info, exp$sample_info)
+  expect_equal(
+    SummarizedExperiment::colData(trait_exp),
+    SummarizedExperiment::colData(exp)
+  )
 
   # Test meta_data
-  expect_equal(trait_exp$meta_data$exp_type, "traitproteomics")
+  expect_equal(S4Vectors::metadata(trait_exp)$exp_type, "traitproteomics")
 })
 
 test_that("derive_traits works with custom meta-properties", {
   # Construct a test experiment
   var_info <- tibble::tibble(
-    variable = c("V1", "V2", "V3"),
     glycan_structure = glyparse::parse_iupac_condensed(c(
       "Man(a1-2)Man(a1-2)Man(a1-3)[Man(a1-2)Man(a1-3)[Man(a1-2)Man(a1-6)]Man(a1-6)]Man(b1-4)GlcNAc(b1-4)GlcNAc(b1-", # Man9
       "GlcNAc(b1-2)Man(a1-3)[GlcNAc(b1-2)Man(a1-6)]Man(b1-4)GlcNAc(b1-4)[Fuc(a1-6)]GlcNAc(b1-", # core-fuc, bi-antennary
@@ -172,7 +167,6 @@ test_that("derive_traits works with custom meta-properties", {
     )),
     glycan_composition = glyrepr::as_glycan_composition(glycan_structure)
   )
-  sample_info <- tibble::tibble(sample = c("S1", "S2", "S3"))
   expr_mat <- matrix(
     c(1, 0, 1, 1, 1, 1, 1, 1, 0),
     nrow = 3,
@@ -181,12 +175,10 @@ test_that("derive_traits works with custom meta-properties", {
   )
   rownames(expr_mat) <- c("V1", "V2", "V3")
   colnames(expr_mat) <- c("S1", "S2", "S3")
-  exp <- glyexp::experiment(
+  exp <- glyexp::GlycomicSE(
     expr_mat,
-    sample_info,
-    var_info,
-    exp_type = "glycomics",
-    glycan_type = "N"
+    rowData = S4Vectors::DataFrame(var_info),
+    metadata = list(glycan_type = "N")
   )
 
   # Create custom meta-property functions
@@ -200,8 +192,7 @@ test_that("derive_traits works with custom meta-properties", {
     many_N = prop(nN > 2),
     many_H = prop(nH > 5)
   )
-  trait_exp <- derive_traits(as_test_se(exp), trait_fns, mp_fns) |>
-    glyexp::from_se()
+  trait_exp <- derive_traits(exp, trait_fns, mp_fns)
 
   # Test expr_mat
   expected_expr_mat <- matrix(
@@ -212,7 +203,7 @@ test_that("derive_traits works with custom meta-properties", {
   )
   rownames(expected_expr_mat) <- c("many_N", "many_H")
   colnames(expected_expr_mat) <- c("S1", "S2", "S3")
-  expect_equal(trait_exp$expr_mat, expected_expr_mat)
+  expect_equal(SummarizedExperiment::assay(trait_exp), expected_expr_mat)
 
   # Test var_info
   expected_var_info <- tibble::tibble(
@@ -220,22 +211,24 @@ test_that("derive_traits works with custom meta-properties", {
     trait = c("many_N", "many_H")
   )
   expect_equal(
-    trait_exp$var_info |> dplyr::select(-all_of("explanation")),
+    test_var_info(trait_exp) |> dplyr::select(-all_of("explanation")),
     expected_var_info
   )
-  expect_true("explanation" %in% colnames(trait_exp$var_info))
+  expect_true("explanation" %in% colnames(test_var_info(trait_exp)))
 
   # Test sample_info
-  expect_equal(trait_exp$sample_info, exp$sample_info)
+  expect_equal(
+    SummarizedExperiment::colData(trait_exp),
+    SummarizedExperiment::colData(exp)
+  )
 
   # Test meta_data
-  expect_equal(trait_exp$meta_data$exp_type, "traitomics")
+  expect_equal(S4Vectors::metadata(trait_exp)$exp_type, "traitomics")
 })
 
 test_that("derive_traits works with custom meta-property columns", {
   # Construct a test experiment
   var_info <- tibble::tibble(
-    variable = c("V1", "V2", "V3"),
     glycan_structure = glyparse::parse_iupac_condensed(c(
       "Neu5Ac(a2-?)Gal(b1-4)GlcNAc(b1-2)Man(a1-3)[Man(a1-6)]Man(b1-4)GlcNAc(b1-4)GlcNAc(b1-",
       "Neu5Ac(a2-?)Gal(b1-4)GlcNAc(b1-2)Man(a1-3)[Man(a1-6)]Man(b1-4)GlcNAc(b1-4)GlcNAc(b1-",
@@ -245,7 +238,6 @@ test_that("derive_traits works with custom meta-property columns", {
     n_a23_sia = c(1L, 0L, 0L),
     glycan_composition = glyrepr::as_glycan_composition(glycan_structure)
   )
-  sample_info <- tibble::tibble(sample = c("S1", "S2", "S3"))
   expr_mat <- matrix(
     c(1, 0, 1, 1, 1, 1, 1, 1, 0),
     nrow = 3,
@@ -254,12 +246,10 @@ test_that("derive_traits works with custom meta-property columns", {
   )
   rownames(expr_mat) <- c("V1", "V2", "V3")
   colnames(expr_mat) <- c("S1", "S2", "S3")
-  exp <- glyexp::experiment(
+  exp <- glyexp::GlycomicSE(
     expr_mat,
-    sample_info,
-    var_info,
-    exp_type = "glycomics",
-    glycan_type = "N"
+    rowData = S4Vectors::DataFrame(var_info),
+    metadata = list(glycan_type = "N")
   )
 
   # Calculate derived traits
@@ -269,11 +259,10 @@ test_that("derive_traits works with custom meta-property columns", {
     LG = wmean(nL / nG)
   )
   trait_exp <- derive_traits(
-    as_test_se(exp),
+    exp,
     trait_fns,
     mp_cols = c(nE = "n_a26_sia", nL = "n_a23_sia")
-  ) |>
-    glyexp::from_se()
+  )
 
   # Test expr_mat
   expected_expr_mat <- matrix(
@@ -284,7 +273,7 @@ test_that("derive_traits works with custom meta-property columns", {
   )
   rownames(expected_expr_mat) <- c("SG", "EG", "LG")
   colnames(expected_expr_mat) <- c("S1", "S2", "S3")
-  expect_equal(trait_exp$expr_mat, expected_expr_mat)
+  expect_equal(SummarizedExperiment::assay(trait_exp), expected_expr_mat)
 
   # Test var_info
   expected_var_info <- tibble::tibble(
@@ -292,15 +281,14 @@ test_that("derive_traits works with custom meta-property columns", {
     trait = c("SG", "EG", "LG")
   )
   expect_equal(
-    trait_exp$var_info |> dplyr::select(-all_of("explanation")),
+    test_var_info(trait_exp) |> dplyr::select(-all_of("explanation")),
     expected_var_info
   )
-  expect_true("explanation" %in% colnames(trait_exp$var_info))
+  expect_true("explanation" %in% colnames(test_var_info(trait_exp)))
 })
 
 test_that("derive_traits uses var_info columns as meta-properties by default", {
   var_info <- tibble::tibble(
-    variable = c("V1", "V2", "V3"),
     glycan_structure = glyparse::parse_iupac_condensed(c(
       "Neu5Ac(a2-?)Gal(b1-4)GlcNAc(b1-2)Man(a1-3)[Man(a1-6)]Man(b1-4)GlcNAc(b1-4)GlcNAc(b1-",
       "Neu5Ac(a2-?)Gal(b1-4)GlcNAc(b1-2)Man(a1-3)[Man(a1-6)]Man(b1-4)GlcNAc(b1-4)GlcNAc(b1-",
@@ -310,7 +298,6 @@ test_that("derive_traits uses var_info columns as meta-properties by default", {
     nL = c(1L, 0L, 0L),
     glycan_composition = glyrepr::as_glycan_composition(glycan_structure)
   )
-  sample_info <- tibble::tibble(sample = c("S1", "S2", "S3"))
   expr_mat <- matrix(
     c(1, 0, 1, 1, 1, 1, 1, 1, 0),
     nrow = 3,
@@ -319,20 +306,17 @@ test_that("derive_traits uses var_info columns as meta-properties by default", {
   )
   rownames(expr_mat) <- c("V1", "V2", "V3")
   colnames(expr_mat) <- c("S1", "S2", "S3")
-  exp <- glyexp::experiment(
+  exp <- glyexp::GlycomicSE(
     expr_mat,
-    sample_info,
-    var_info,
-    exp_type = "glycomics",
-    glycan_type = "N"
+    rowData = S4Vectors::DataFrame(var_info),
+    metadata = list(glycan_type = "N")
   )
 
   trait_fns <- list(
     EG = wmean(nE / nG),
     LG = wmean(nL / nG)
   )
-  trait_exp <- derive_traits(as_test_se(exp), trait_fns) |>
-    glyexp::from_se()
+  trait_exp <- derive_traits(exp, trait_fns)
 
   expected_expr_mat <- matrix(
     c(1 / 3, 0.5, 0.5, 1 / 3, 0, 0.5),
@@ -342,12 +326,11 @@ test_that("derive_traits uses var_info columns as meta-properties by default", {
   )
   rownames(expected_expr_mat) <- c("EG", "LG")
   colnames(expected_expr_mat) <- c("S1", "S2", "S3")
-  expect_equal(trait_exp$expr_mat, expected_expr_mat)
+  expect_equal(SummarizedExperiment::assay(trait_exp), expected_expr_mat)
 })
 
 test_that("derive_traits gives built-in meta-properties precedence over var_info columns by default", {
   var_info <- tibble::tibble(
-    variable = c("V1", "V2", "V3"),
     glycan_structure = glyparse::parse_iupac_condensed(c(
       "Neu5Ac(a2-?)Gal(b1-4)GlcNAc(b1-2)Man(a1-3)[Man(a1-6)]Man(b1-4)GlcNAc(b1-4)GlcNAc(b1-",
       "Neu5Ac(a2-?)Gal(b1-4)GlcNAc(b1-2)Man(a1-3)[Man(a1-6)]Man(b1-4)GlcNAc(b1-4)GlcNAc(b1-",
@@ -356,7 +339,6 @@ test_that("derive_traits gives built-in meta-properties precedence over var_info
     nS = c(0L, 0L, 0L),
     glycan_composition = glyrepr::as_glycan_composition(glycan_structure)
   )
-  sample_info <- tibble::tibble(sample = c("S1", "S2", "S3"))
   expr_mat <- matrix(
     c(1, 0, 1, 1, 1, 1, 1, 1, 0),
     nrow = 3,
@@ -365,30 +347,26 @@ test_that("derive_traits gives built-in meta-properties precedence over var_info
   )
   rownames(expr_mat) <- c("V1", "V2", "V3")
   colnames(expr_mat) <- c("S1", "S2", "S3")
-  exp <- glyexp::experiment(
+  exp <- glyexp::GlycomicSE(
     expr_mat,
-    sample_info,
-    var_info,
-    exp_type = "glycomics",
-    glycan_type = "N"
+    rowData = S4Vectors::DataFrame(var_info),
+    metadata = list(glycan_type = "N")
   )
 
   trait_exp <- derive_traits(
-    as_test_se(exp),
+    exp,
     list(TS = prop(nS > 0))
-  ) |>
-    glyexp::from_se()
+  )
 
   expected_expr_mat <- matrix(c(2 / 3, 0.5, 1), nrow = 1)
   rownames(expected_expr_mat) <- "TS"
   colnames(expected_expr_mat) <- c("S1", "S2", "S3")
-  expect_equal(trait_exp$expr_mat, expected_expr_mat)
+  expect_equal(SummarizedExperiment::assay(trait_exp), expected_expr_mat)
 })
 
 test_that("derive_traits works with custom meta-property columns that overwrite existing meta-properties", {
   # Construct a test experiment
   var_info <- tibble::tibble(
-    variable = c("V1", "V2", "V3"),
     glycan_structure = glyparse::parse_iupac_condensed(c(
       "Neu5Ac(a2-?)Gal(b1-4)GlcNAc(b1-2)Man(a1-3)[Man(a1-6)]Man(b1-4)GlcNAc(b1-4)GlcNAc(b1-",
       "Neu5Ac(a2-?)Gal(b1-4)GlcNAc(b1-2)Man(a1-3)[Man(a1-6)]Man(b1-4)GlcNAc(b1-4)GlcNAc(b1-",
@@ -397,7 +375,6 @@ test_that("derive_traits works with custom meta-property columns that overwrite 
     n_sia = c(0L, 0L, 0),
     glycan_composition = glyrepr::as_glycan_composition(glycan_structure)
   )
-  sample_info <- tibble::tibble(sample = c("S1", "S2", "S3"))
   expr_mat <- matrix(
     c(1, 0, 1, 1, 1, 1, 1, 1, 0),
     nrow = 3,
@@ -406,34 +383,30 @@ test_that("derive_traits works with custom meta-property columns that overwrite 
   )
   rownames(expr_mat) <- c("V1", "V2", "V3")
   colnames(expr_mat) <- c("S1", "S2", "S3")
-  exp <- glyexp::experiment(
+  exp <- glyexp::GlycomicSE(
     expr_mat,
-    sample_info,
-    var_info,
-    exp_type = "glycomics",
-    glycan_type = "N"
+    rowData = S4Vectors::DataFrame(var_info),
+    metadata = list(glycan_type = "N")
   )
 
   # Calculate derived traits
   trait_fns <- list(TS = prop(nS > 0))
   trait_exp <- derive_traits(
-    as_test_se(exp),
+    exp,
     trait_fns,
     mp_cols = c(nS = "n_sia")
-  ) |>
-    glyexp::from_se()
+  )
 
   # Test expr_mat
   expected_expr_mat <- matrix(0, nrow = 1, ncol = 3)
   rownames(expected_expr_mat) <- "TS"
   colnames(expected_expr_mat) <- c("S1", "S2", "S3")
-  expect_equal(trait_exp$expr_mat, expected_expr_mat)
+  expect_equal(SummarizedExperiment::assay(trait_exp), expected_expr_mat)
 })
 
 test_that("derive_traits works with default traits", {
   # Construct a test experiment
   var_info <- tibble::tibble(
-    variable = c("V1", "V2", "V3"),
     glycan_structure = glyparse::parse_iupac_condensed(c(
       "Man(a1-2)Man(a1-2)Man(a1-3)[Man(a1-2)Man(a1-3)[Man(a1-2)Man(a1-6)]Man(a1-6)]Man(b1-4)GlcNAc(b1-4)GlcNAc(b1-", # Man9
       "GlcNAc(b1-2)Man(a1-3)[GlcNAc(b1-2)Man(a1-6)]Man(b1-4)GlcNAc(b1-4)[Fuc(a1-6)]GlcNAc(b1-", # core-fuc, bi-antennary
@@ -441,7 +414,6 @@ test_that("derive_traits works with default traits", {
     )),
     glycan_composition = glyrepr::as_glycan_composition(glycan_structure)
   )
-  sample_info <- tibble::tibble(sample = c("S1", "S2", "S3"))
   expr_mat <- matrix(
     c(1, 0, 1, 1, 1, 1, 1, 1, 0),
     nrow = 3,
@@ -450,26 +422,22 @@ test_that("derive_traits works with default traits", {
   )
   rownames(expr_mat) <- c("V1", "V2", "V3")
   colnames(expr_mat) <- c("S1", "S2", "S3")
-  exp <- glyexp::experiment(
+  exp <- glyexp::GlycomicSE(
     expr_mat,
-    sample_info,
-    var_info,
-    exp_type = "glycomics",
-    glycan_type = "N"
+    rowData = S4Vectors::DataFrame(var_info),
+    metadata = list(glycan_type = "N")
   )
 
   # Calculate derived traits
-  trait_exp <- derive_traits(as_test_se(exp)) |>
-    glyexp::from_se()
+  trait_exp <- derive_traits(exp)
 
   # Test var_info
-  expect_setequal(trait_exp$var_info$trait, names(traits_basic()))
+  expect_setequal(test_var_info(trait_exp)$trait, names(traits_basic()))
 })
 
 test_that("derive_traits works with all traits", {
   # Construct a test experiment
   var_info <- tibble::tibble(
-    variable = c("V1", "V2", "V3"),
     glycan_structure = glyparse::parse_iupac_condensed(c(
       "Man(a1-2)Man(a1-2)Man(a1-3)[Man(a1-2)Man(a1-3)[Man(a1-2)Man(a1-6)]Man(a1-6)]Man(b1-4)GlcNAc(b1-4)GlcNAc(b1-", # Man9
       "GlcNAc(b1-2)Man(a1-3)[GlcNAc(b1-2)Man(a1-6)]Man(b1-4)GlcNAc(b1-4)[Fuc(a1-6)]GlcNAc(b1-", # core-fuc, bi-antennary
@@ -477,7 +445,6 @@ test_that("derive_traits works with all traits", {
     )),
     glycan_composition = glyrepr::as_glycan_composition(glycan_structure)
   )
-  sample_info <- tibble::tibble(sample = c("S1", "S2", "S3"))
   expr_mat <- matrix(
     c(1, 0, 1, 1, 1, 1, 1, 1, 0),
     nrow = 3,
@@ -486,23 +453,20 @@ test_that("derive_traits works with all traits", {
   )
   rownames(expr_mat) <- c("V1", "V2", "V3")
   colnames(expr_mat) <- c("S1", "S2", "S3")
-  exp <- glyexp::experiment(
+  exp <- glyexp::GlycomicSE(
     expr_mat,
-    sample_info,
-    var_info,
-    exp_type = "glycomics",
-    glycan_type = "N"
+    rowData = S4Vectors::DataFrame(var_info),
+    metadata = list(glycan_type = "N")
   )
 
   # Calculate derived traits
   trait_exp <- derive_traits(
-    as_test_se(exp),
+    exp,
     trait_fns = traits_detailed()
-  ) |>
-    glyexp::from_se()
+  )
 
   # Test var_info
-  expect_setequal(trait_exp$var_info$trait, names(traits_detailed()))
+  expect_setequal(test_var_info(trait_exp)$trait, names(traits_detailed()))
   expect_true(all(names(traits_basic()) %in% names(traits_detailed())))
 })
 
@@ -514,14 +478,12 @@ test_that("derive_traits keeps glycosite descriptive columns in var_info", {
   ))
   comps <- glyrepr::as_glycan_composition(strucs)
   var_info <- tibble::tibble(
-    variable = paste0("V", 1:6), # index column
     protein = rep(c("P1", "P2"), each = 3), # keep
     protein_site = rep(c(10L, 20L), each = 3), # keep
     gene = rep(c("G1", "G2"), each = 3), # keep
     glycan_structure = rep(strucs, 2), # remove
     glycan_composition = rep(comps, 2) # remove
   )
-  sample_info <- tibble::tibble(sample = paste0("S", 1:3))
   expr_mat <- matrix(
     # Site 1
     c(
@@ -551,12 +513,10 @@ test_that("derive_traits keeps glycosite descriptive columns in var_info", {
   )
   rownames(expr_mat) <- paste0("V", 1:6)
   colnames(expr_mat) <- paste0("S", 1:3)
-  exp <- glyexp::experiment(
+  exp <- glyexp::GlycoproteomicSE(
     expr_mat,
-    sample_info,
-    var_info,
-    exp_type = "glycoproteomics",
-    glycan_type = "N"
+    rowData = S4Vectors::DataFrame(var_info),
+    metadata = list(glycan_type = "N")
   )
 
   # Calculate derived traits
@@ -564,22 +524,19 @@ test_that("derive_traits keeps glycosite descriptive columns in var_info", {
     TFc = prop(nFc > 0),
     TC = prop(Tp == "complex")
   )
-  trait_exp <- derive_traits(as_test_se(exp), trait_fns) |>
-    glyexp::from_se()
+  trait_exp <- derive_traits(exp, trait_fns)
 
   # Test var_info
   expect_setequal(
-    colnames(trait_exp$var_info),
+    colnames(test_var_info(trait_exp)),
     c("variable", "protein", "protein_site", "gene", "trait", "explanation")
   )
 })
 
 test_that("derive_traits raises error for missing columns", {
   var_info <- tibble::tibble(
-    variable = c("V1", "V2", "V3"),
-    glycan_composition = glyrepr::glycan_composition(c(Hex = 1))
+    glycan_composition = rep(glyrepr::glycan_composition(c(Hex = 1)), 3)
   )
-  sample_info <- tibble::tibble(sample = c("S1", "S2", "S3"))
   expr_mat <- matrix(
     c(1, 0, 1, 1, 1, 1, 1, 1, 0),
     nrow = 3,
@@ -588,22 +545,20 @@ test_that("derive_traits raises error for missing columns", {
   )
   rownames(expr_mat) <- c("V1", "V2", "V3")
   colnames(expr_mat) <- c("S1", "S2", "S3")
-  exp <- glyexp::experiment(
+  exp <- glyexp::GlycomicSE(
     expr_mat,
-    sample_info,
-    var_info,
-    exp_type = "glycomics",
-    glycan_type = "N"
+    rowData = S4Vectors::DataFrame(var_info),
+    metadata = list(glycan_type = "N")
   )
   expect_error(
-    derive_traits(as_test_se(exp)),
+    derive_traits(exp),
     "Variable information must contain the following columns: glycan_structure."
   )
 })
 
 test_that("derive_traits raises error for empty trait_fns", {
   exp <- glyexp::real_experiment2 |>
-    glyexp::slice_head_var(n = 3) |>
+    glyexp::slice_head_row(n = 3) |>
     glyexp::as_glycomic_se()
   expect_error(
     derive_traits(exp, trait_fns = list()),
@@ -613,7 +568,7 @@ test_that("derive_traits raises error for empty trait_fns", {
 
 test_that("derive_traits raises error when trait_fns has no names", {
   exp <- glyexp::real_experiment2 |>
-    glyexp::slice_head_var(n = 3) |>
+    glyexp::slice_head_row(n = 3) |>
     glyexp::as_glycomic_se()
   expect_error(
     derive_traits(exp, trait_fns = list(prop(nFc > 0))),
@@ -623,24 +578,25 @@ test_that("derive_traits raises error when trait_fns has no names", {
 
 test_that("derive_traits raises errors about unknown meta-properties", {
   exp <- glyexp::real_experiment2 |>
-    glyexp::slice_head_var(n = 10) |>
-    glyexp::slice_head_obs(n = 10)
+    glyexp::slice_head_row(n = 10) |>
+    glyexp::slice_head_col(n = 10)
   expect_error(
-    derive_traits(as_test_se(exp), trait_fns = list(TFc = prop(X > 0))),
+    derive_traits(exp, trait_fns = list(TFc = prop(X > 0))),
     "Trait functions must use defined meta-properties."
   )
 })
 
 test_that("derive_traits raises error for invalid mp_cols", {
   exp <- glyexp::real_experiment2 |>
-    glyexp::slice_head_var(n = 10) |>
-    glyexp::slice_head_obs(n = 10)
+    glyexp::slice_head_row(n = 10) |>
+    glyexp::slice_head_col(n = 10)
   expect_error(
     derive_traits(
-      as_test_se(exp),
+      exp,
       trait_fns = list(TFc = prop(nFc > 0)),
       mp_cols = "invalid"
     ),
-    "must be a character vector of column names in the `var_info` tibble."
+    "must be a character vector of column names in `rowData()`.",
+    fixed = TRUE
   )
 })

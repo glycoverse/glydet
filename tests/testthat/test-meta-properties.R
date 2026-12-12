@@ -45,68 +45,64 @@ test_that("get_meta_properties works with custom meta-property functions", {
 
 test_that("add_meta_properties works with default meta-property functions", {
   exp <- glyexp::real_experiment |>
-    glyexp::slice_head_var(n = 10)
-  exp <- add_meta_properties(as_test_se(exp)) |>
-    glyexp::from_se(exp_type = "glycoproteomics")
+    glyexp::slice_head_row(n = 10)
+  exp <- add_meta_properties(exp)
   expect_true(all(
     c("Tp", "B", "nA", "nFc", "nFa", "nG", "nGt", "nS", "nM") %in%
-      colnames(exp$var_info)
+      colnames(test_var_info(exp))
   ))
 })
 
 test_that("add_meta_properties works with custom meta-property functions", {
   exp <- glyexp::real_experiment |>
-    glyexp::slice_head_var(n = 10)
+    glyexp::slice_head_row(n = 10)
   exp <- add_meta_properties(
-    as_test_se(exp),
+    exp,
     list(
       nN = ~ glyrepr::count_mono(.x, "HexNAc"),
       nH = ~ glyrepr::count_mono(.x, "Hex")
     )
-  ) |>
-    glyexp::from_se(exp_type = "glycoproteomics")
-  expect_true(all(c("nN", "nH") %in% colnames(exp$var_info)))
+  )
+  expect_true(all(c("nN", "nH") %in% colnames(test_var_info(exp))))
 })
 
 test_that("add_meta_properties works with custom struc_col", {
   exp <- glyexp::real_experiment |>
-    glyexp::slice_head_var(n = 10) |>
-    glyexp::rename_var(struc = glycan_structure)
-  exp <- add_meta_properties(as_test_se(exp), struc_col = "struc") |>
-    glyexp::from_se(exp_type = "glycoproteomics")
+    glyexp::slice_head_row(n = 10) |>
+    glyexp::rename_row(struc = glycan_structure)
+  exp <- add_meta_properties(exp, struc_col = "struc")
   expect_true(all(
     c("Tp", "B", "nA", "nFc", "nFa", "nG", "nGt", "nS", "nM") %in%
-      colnames(exp$var_info)
+      colnames(test_var_info(exp))
   ))
 })
 
 test_that("add_meta_properties throws error if struc_col not found", {
   exp <- glyexp::real_experiment |>
-    glyexp::slice_head_var(n = 10)
+    glyexp::slice_head_row(n = 10)
   expect_error(
-    add_meta_properties(as_test_se(exp), struc_col = "struc"),
+    add_meta_properties(exp, struc_col = "struc"),
     "Variable information must contain the following columns: struc."
   )
 })
 
 test_that("add_meta_properties throws error if existing columns are the same as the new meta-property names", {
   exp <- glyexp::real_experiment |>
-    glyexp::slice_head_var(n = 10) |>
-    glyexp::mutate_var(Tp = "complex")
+    glyexp::slice_head_row(n = 10) |>
+    glyexp::mutate_row(Tp = "complex")
   expect_error(
-    add_meta_properties(as_test_se(exp), overwrite = FALSE),
+    add_meta_properties(exp, overwrite = FALSE),
     "Variable information tibble must not contain columns with the same names as the meta-properties."
   )
 })
 
 test_that("add_meta_properties works with overwrite = TRUE", {
   exp <- glyexp::real_experiment |>
-    glyexp::slice_head_var(n = 10) |>
-    glyexp::mutate_var(Tp = "complex")
-  exp <- add_meta_properties(as_test_se(exp), overwrite = TRUE) |>
-    glyexp::from_se(exp_type = "glycoproteomics")
+    glyexp::slice_head_row(n = 10) |>
+    glyexp::mutate_row(Tp = "complex")
+  exp <- add_meta_properties(exp, overwrite = TRUE)
   expect_true(all(
     c("Tp", "B", "nA", "nFc", "nFa", "nG", "nGt", "nS", "nM") %in%
-      colnames(exp$var_info)
+      colnames(test_var_info(exp))
   ))
 })

@@ -1,6 +1,4 @@
 test_that("SE annotations never supply or replace axis identifiers", {
-  old <- options(lifecycle_verbosity = "quiet")
-  on.exit(options(old), add = TRUE)
   for (proteomics in c(FALSE, TRUE)) {
     for (values in list(c("V1", "V2"), c("annotation", "annotation"))) {
       exp <- scale_test_exp(proteomics)
@@ -32,8 +30,6 @@ test_that("SE annotations never supply or replace axis identifiers", {
 })
 
 test_that("metadata enrichment repairs only absent scale through public conversion", {
-  old <- options(lifecycle_verbosity = "quiet")
-  on.exit(options(old), add = TRUE)
   for (proteomics in c(FALSE, TRUE)) {
     exp <- scale_test_exp(proteomics)
     S4Vectors::metadata(exp)$scale <- NULL
