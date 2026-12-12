@@ -2,6 +2,8 @@
 
 ## glydet (development version)
 
+## glydet 0.15.0
+
 ### Breaking changes
 
 - [`add_meta_properties()`](https://glycoverse.github.io/glydet/dev/reference/add_meta_properties.md),
