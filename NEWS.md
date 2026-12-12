@@ -1,5 +1,9 @@
 # glydet (development version)
 
+## Breaking changes
+
+* `add_meta_properties()`, `derive_traits()`, and `quantify_motifs()` no longer accept `glyexp::experiment()` inputs. Supply a `GlycomicSE` or `GlycoproteomicSE`. Trait and motif results use `SummarizedExperiment`.
+
 # glydet 0.14.0
 
 ## Breaking changes

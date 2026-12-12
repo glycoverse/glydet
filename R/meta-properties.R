@@ -89,7 +89,6 @@ add_meta_properties <- function(
   overwrite = FALSE
 ) {
   .assert_data_container(exp)
-  legacy <- inherits(exp, "glyexp_experiment")
   exp <- .as_glyco_se(exp)
   checkmate::assert_string(struc_col)
   checkmate::assert_flag(overwrite)
@@ -116,9 +115,8 @@ add_meta_properties <- function(
   }
 
   meta_properties <- get_meta_properties(var_info[[struc_col]], mp_fns)
-  exp <- .set_var_info(
+  .set_var_info(
     exp,
     dplyr::bind_cols(var_info, tibble::as_tibble(meta_properties))
   )
-  .restore_data_container(exp, legacy)
 }

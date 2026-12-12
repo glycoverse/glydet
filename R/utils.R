@@ -13,26 +13,17 @@
 
 #' Check a glydet data container
 #'
-#' @param exp A `GlycomicSE`, `GlycoproteomicSE`, or legacy glyexp data
-#'   container.
+#' @param exp A `GlycomicSE` or `GlycoproteomicSE` object.
 #'
 #' @returns `NULL` invisibly, or an error if `exp` is unsupported.
 #' @noRd
 .assert_data_container <- function(exp) {
-  if (
-    inherits(exp, "glyexp_experiment") ||
-      glyexp::is_glycomic_se(exp) ||
-      glyexp::is_glycoproteomic_se(exp)
-  ) {
-    return(invisible(NULL))
-  }
-
-  cli::cli_abort(
-    paste0(
-      "{.arg exp} must be a {.cls glyexp_experiment}, ",
-      "{.cls GlycomicSE}, or {.cls GlycoproteomicSE} object."
+  if (!glyexp::is_glycomic_se(exp) && !glyexp::is_glycoproteomic_se(exp)) {
+    cli::cli_abort(
+      "{.arg exp} must be a {.cls GlycomicSE} or {.cls GlycoproteomicSE} object."
     )
-  )
+  }
+  invisible(NULL)
 }
 
 #' Convert a supported data container to a glyco SummarizedExperiment
@@ -45,38 +36,7 @@
   if (glyexp::is_glycomic_se(exp)) {
     return(glyexp::as_glycomic_se(exp))
   }
-  if (glyexp::is_glycoproteomic_se(exp)) {
-    return(glyexp::as_glycoproteomic_se(exp))
-  }
-
-  exp_type <- S4Vectors::metadata(glyexp::as_se(exp))[["exp_type"]]
-  switch(
-    exp_type,
-    glycomics = glyexp::as_glycomic_se(exp),
-    glycoproteomics = glyexp::as_glycoproteomic_se(exp),
-    cli::cli_abort(
-      c(
-        "{.arg exp} must be of type {.val glycomics} or {.val glycoproteomics}.",
-        "x" = "Got {.val {exp_type}}."
-      ),
-      call = NULL
-    )
-  )
-}
-
-#' Restore the legacy container type
-#'
-#' @param exp A `SummarizedExperiment` object.
-#' @param legacy Whether the original input used the legacy glyexp container.
-#'
-#' @returns `exp`, converted back to the legacy glyexp container when `legacy`
-#'   is `TRUE`.
-#' @noRd
-.restore_data_container <- function(exp, legacy) {
-  if (legacy) {
-    return(glyexp::from_se(exp))
-  }
-  exp
+  glyexp::as_glycoproteomic_se(exp)
 }
 
 #' Extract the abundance matrix
@@ -143,7 +103,7 @@
     missing_cols <- cols[!has_cols]
     cli::cli_abort(c(
       "Variable information must contain the following columns: {.field {cols}}.",
-      "x" = "Cannot find {.field {missing_cols}} in {.field var_info}."
+      "x" = "Cannot find {.field {missing_cols}} in {.fun SummarizedExperiment::rowData}."
     ))
   }
 }
@@ -485,13 +445,9 @@
   values
 }
 
-# Validate before conversion so invalid legacy metadata is not defaulted away.
+# Validate before conversion so invalid scale metadata is not defaulted away.
 .assert_linear_abundance_scale <- function(exp) {
-  meta_data <- if (inherits(exp, "glyexp_experiment")) {
-    exp$meta_data
-  } else {
-    S4Vectors::metadata(exp)
-  }
+  meta_data <- S4Vectors::metadata(exp)
   if (!"scale" %in% names(meta_data)) {
     return(invisible(NULL))
   }

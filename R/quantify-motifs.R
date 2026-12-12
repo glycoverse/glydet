@@ -16,7 +16,7 @@
 #' @section Input and output scales:
 #' The input scale policy is the same as [derive_traits()]: only linear
 #' (`"raw"`) abundances are accepted, with an absent scale field treated as
-#' `"raw"` for legacy compatibility. Logarithmic and `"logx"` inputs are
+#' `"raw"`. Logarithmic and `"logx"` inputs are
 #' rejected before motif parsing or counting. No inverse transformation is
 #' performed. Use the original linear data, not relabeled transformed values.
 #' Output `scale` is always `"raw"`: relative quantification is an unlogged
@@ -142,9 +142,7 @@
 #'   See [glymotif::have_motifs()] for details.
 #'
 #' @returns
-#' New `GlycomicSE` and `GlycoproteomicSE` inputs return a plain
-#' `SummarizedExperiment`; compatible legacy glyexp inputs preserve their
-#' legacy container type. The output contains motif quantifications.
+#' A `SummarizedExperiment` object. The output contains motif quantifications.
 #' Instead of containing quantifications of individual glycans on each glycosite in each sample,
 #' the output assay contains quantifications of each motif on each glycosite in each sample
 #' (for glycoproteomics data) or motif quantifications in each sample (for glycomics data).
@@ -208,7 +206,6 @@ quantify_motifs <- function(
 ) {
   .assert_data_container(exp)
   .assert_linear_abundance_scale(exp)
-  legacy <- inherits(exp, "glyexp_experiment")
   exp <- .as_glyco_se(exp)
   checkmate::assert_choice(method, c("absolute", "relative"))
 
@@ -278,17 +275,15 @@ quantify_motifs <- function(
     dplyr::select(-dplyr::any_of(mp_cols)) |>
     dplyr::select(-dplyr::all_of("explanation")) |>
     dplyr::left_join(motif_lookup, by = "trait")
-  result <- .set_var_info(trait_exp, result_var_info)
-  .restore_data_container(result, legacy)
+  .set_var_info(trait_exp, result_var_info)
 }
 
 #' Add motif count meta-property columns
 #'
-#' @param exp A legacy glyexp data container.
+#' @param exp A `GlycomicSE` or `GlycoproteomicSE` object.
 #' @inheritParams quantify_motifs
 #'
-#' @returns A legacy glyexp data container with motif count columns added to its
-#'   variable information.
+#' @returns The input object with motif counts added to `rowData()`.
 #' @noRd
 .add_motif_count_mps <- function(
   exp,
