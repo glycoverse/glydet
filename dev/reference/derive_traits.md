@@ -72,11 +72,10 @@ derive_traits(exp, trait_fns = NULL, mp_fns = NULL, mp_cols = NULL)
 
 ## Value
 
-New `GlycomicSE` and `GlycoproteomicSE` inputs return a plain
-`SummarizedExperiment`; compatible legacy glyexp inputs preserve their
-legacy container type. Instead of "quantification of each glycan on each
-glycosite in each sample", its assay contains "the value of each derived
-trait on each glycosite in each sample", with the following columns in
+A `SummarizedExperiment` object. Instead of "quantification of each
+glycan on each glycosite in each sample", its assay contains "the value
+of each derived trait on each glycosite in each sample", with the
+following columns in
 [`rowData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html):
 
 - `trait`: derived trait name
