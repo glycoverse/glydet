@@ -1,7 +1,7 @@
 test_that("container functions accept GlycomicSE natively", {
   se <- glyexp::real_experiment2 |>
-    glyexp::slice_head_var(n = 10) |>
-    glyexp::slice_head_obs(n = 5) |>
+    glyexp::slice_head_row(n = 10) |>
+    glyexp::slice_head_col(n = 5) |>
     glyexp::as_glycomic_se()
   motif <- c(
     observed = as.character(
@@ -34,8 +34,8 @@ test_that("container functions accept GlycomicSE natively", {
 
 test_that("container functions accept GlycoproteomicSE natively", {
   se <- glyexp::real_experiment |>
-    glyexp::slice_head_var(n = 10) |>
-    glyexp::slice_head_obs(n = 5) |>
+    glyexp::slice_head_row(n = 10) |>
+    glyexp::slice_head_col(n = 5) |>
     glyexp::as_glycoproteomic_se()
   motif <- c(
     observed = as.character(
@@ -65,24 +65,10 @@ test_that("container functions accept GlycoproteomicSE natively", {
   expect_identical(S4Vectors::metadata(motifs)$exp_type, "traitproteomics")
 })
 
-test_that("legacy experiment support preserves legacy return types", {
-  se <- as_test_se(glyexp::real_experiment2)[seq_len(10), seq_len(5)]
-  motif <- c(
-    observed = as.character(SummarizedExperiment::rowData(se)$glycan_structure[
-      1
-    ])
-  )
-  exp <- suppressWarnings(glyexp::from_se(se, exp_type = "glycomics"))
-
-  expect_s3_class(add_meta_properties(exp), "glyexp_experiment")
-  expect_s3_class(
-    derive_traits(exp, trait_fns = list(TS = prop(nS > 0))),
-    "glyexp_experiment"
-  )
-  expect_s3_class(
-    quantify_motifs(exp, motifs = motif),
-    "glyexp_experiment"
-  )
+test_that("container functions reject untyped lists before reading metadata", {
+  expect_error(add_meta_properties(list()), "GlycomicSE.*GlycoproteomicSE")
+  expect_error(derive_traits(list()), "GlycomicSE.*GlycoproteomicSE")
+  expect_error(quantify_motifs(list(), "Man"), "GlycomicSE.*GlycoproteomicSE")
 })
 
 test_that("derive_traits_ is removed from the public API", {

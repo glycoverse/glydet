@@ -39,9 +39,7 @@ meta-properties introduced by \code{mp_fns} take precedence over \code{rowData()
 columns with the same names.}
 }
 \value{
-New \code{GlycomicSE} and \code{GlycoproteomicSE} inputs return a plain
-\code{SummarizedExperiment}; compatible legacy glyexp inputs preserve their
-legacy container type.
+A \code{SummarizedExperiment} object.
 Instead of "quantification of each glycan on each glycosite in each sample",
 its assay contains "the value of each derived trait on each glycosite in each
 sample", with the following columns in \code{rowData()}:

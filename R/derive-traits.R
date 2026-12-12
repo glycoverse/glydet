@@ -54,9 +54,7 @@
 #'   columns with the same names.
 #'
 #' @returns
-#' New `GlycomicSE` and `GlycoproteomicSE` inputs return a plain
-#' `SummarizedExperiment`; compatible legacy glyexp inputs preserve their
-#' legacy container type.
+#' A `SummarizedExperiment` object.
 #' Instead of "quantification of each glycan on each glycosite in each sample",
 #' its assay contains "the value of each derived trait on each glycosite in each
 #' sample", with the following columns in `rowData()`:
@@ -113,7 +111,6 @@ derive_traits <- function(
 ) {
   .assert_data_container(exp)
   .assert_linear_abundance_scale(exp)
-  legacy <- inherits(exp, "glyexp_experiment")
   if (is.null(trait_fns)) {
     trait_fns <- traits_basic()
   } else {
@@ -140,7 +137,7 @@ derive_traits <- function(
     if (length(invalid_cols) > 0) {
       cli::cli_abort(
         c(
-          "{.arg mp_cols} must be a character vector of column names in the `var_info` tibble.",
+          "{.arg mp_cols} must be a character vector of column names in `rowData()`.",
           "x" = "The following columns are not found: {.field {invalid_cols}}.",
           "i" = "Available columns: {.field {colnames(var_info)}}."
         ),
@@ -182,9 +179,8 @@ derive_traits <- function(
 
   res_var_info <- .get_var_info(res_exp) |>
     dplyr::left_join(explanations, by = "trait")
-  res_exp <- .set_var_info(res_exp, res_var_info) |>
+  .set_var_info(res_exp, res_var_info) |>
     .standardize_trait_variables()
-  .restore_data_container(res_exp, legacy)
 }
 
 .derive_traits_glycomics <- function(exp, trait_fns, mp_fns, mp_cols) {
@@ -243,7 +239,7 @@ derive_traits <- function(
 #'
 #' @param exp A supported glyexp data container.
 #' @param mp_fns A named list of meta-property functions.
-#' @param mp_cols A character vector of column names in the `var_info` tibble to use as meta-properties.
+#' @param mp_cols A character vector of column names in `rowData()` to use as meta-properties.
 #'
 #' @returns A tibble with the meta-properties.
 #'
@@ -323,7 +319,7 @@ derive_traits <- function(
         "Trait functions must use defined meta-properties.",
         "x" = "Unknown meta-properties: {.field {objs_not_found}}",
         "i" = "Available meta-properties: {.field {colnames(mp_tbl)}}",
-        "i" = "Did you forget to add matching {.field var_info} columns, define custom meta-properties in {.arg mp_fns}, or use {.arg mp_cols} to rename columns?"
+        "i" = "Did you forget to add matching {.fun SummarizedExperiment::rowData} columns, define custom meta-properties in {.arg mp_fns}, or use {.arg mp_cols} to rename columns?"
       ),
       call = NULL
     )

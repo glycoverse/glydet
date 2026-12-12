@@ -46,9 +46,7 @@ See \code{\link[glymotif:have_motif]{glymotif::have_motifs()}} for details.}
 See \code{\link[glymotif:have_motif]{glymotif::have_motifs()}} for details.}
 }
 \value{
-New \code{GlycomicSE} and \code{GlycoproteomicSE} inputs return a plain
-\code{SummarizedExperiment}; compatible legacy glyexp inputs preserve their
-legacy container type. The output contains motif quantifications.
+A \code{SummarizedExperiment} object. The output contains motif quantifications.
 Instead of containing quantifications of individual glycans on each glycosite in each sample,
 the output assay contains quantifications of each motif on each glycosite in each sample
 (for glycoproteomics data) or motif quantifications in each sample (for glycomics data).
@@ -95,7 +93,7 @@ quantifications in each sample (for glycomics data).
 
 The input scale policy is the same as \code{\link[=derive_traits]{derive_traits()}}: only linear
 (\code{"raw"}) abundances are accepted, with an absent scale field treated as
-\code{"raw"} for legacy compatibility. Logarithmic and \code{"logx"} inputs are
+\code{"raw"}. Logarithmic and \code{"logx"} inputs are
 rejected before motif parsing or counting. No inverse transformation is
 performed. Use the original linear data, not relabeled transformed values.
 Output \code{scale} is always \code{"raw"}: relative quantification is an unlogged
