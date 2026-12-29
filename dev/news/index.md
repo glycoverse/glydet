@@ -2,6 +2,15 @@
 
 ## glydet (development version)
 
+- [`decompose_motifs()`](https://glycoverse.github.io/glydet/dev/reference/decompose_motifs.md)
+  now accepts fixed generic topologies such as those in
+  [`glyexp::real_experiment`](https://glycoverse.github.io/glyexp/reference/real_experiment.html)
+  with generic motifs and records the matching resolution. (#36)
+- New
+  [`decompose_motifs()`](https://glycoverse.github.io/glydet/dev/reference/decompose_motifs.md)
+  quantifies mutually exclusive motif contexts and residuals per glycome
+  or glycosite, retaining carrier coverage and sample annotations. (#36)
+
 ## glydet 0.15.0
 
 ### Breaking changes
@@ -10,10 +19,9 @@
   [`derive_traits()`](https://glycoverse.github.io/glydet/dev/reference/derive_traits.md),
   and
   [`quantify_motifs()`](https://glycoverse.github.io/glydet/dev/reference/quantify_motifs.md)
-  no longer accept
-  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
-  inputs. Supply a `GlycomicSE` or `GlycoproteomicSE`. Trait and motif
-  results use `SummarizedExperiment`. (#35)
+  no longer accept `glyexp::experiment()` inputs. Supply a `GlycomicSE`
+  or `GlycoproteomicSE`. Trait and motif results use
+  `SummarizedExperiment`. (#35)
 
 ## glydet 0.14.0
 
@@ -68,9 +76,8 @@
   [`derive_traits()`](https://glycoverse.github.io/glydet/dev/reference/derive_traits.md),
   and
   [`quantify_motifs()`](https://glycoverse.github.io/glydet/dev/reference/quantify_motifs.md)
-  now work consistently across legacy
-  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
-  and current `SummarizedExperiment` containers.
+  now work consistently across legacy `glyexp::experiment()` and current
+  `SummarizedExperiment` containers.
 
 ## glydet 0.12.0
 
@@ -101,9 +108,8 @@
   and
   [`glyexp::GlycoproteomicSE`](https://glycoverse.github.io/glyexp/reference/GlycoproteomicSE.html)
   inputs. The implementation operates natively on
-  `SummarizedExperiment`, while existing
-  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
-  inputs retain their previous return type. (#23)
+  `SummarizedExperiment`, while existing `glyexp::experiment()` inputs
+  retain their previous return type. (#23)
 
 ## glydet 0.11.1
 
@@ -199,7 +205,11 @@
 ### New features
 
 - [`quantify_motifs()`](https://glycoverse.github.io/glydet/dev/reference/quantify_motifs.md)
-  now supports `dynamic_motifs()` and `branch_motifs()` from glymotif.
+  now supports
+  [`dynamic_motifs()`](https://glycoverse.github.io/glymotif/reference/dynamic_motifs.html)
+  and
+  [`branch_motifs()`](https://glycoverse.github.io/glymotif/reference/branch_motifs.html)
+  from glymotif.
 
 ## glydet 0.9.1
 
@@ -400,11 +410,9 @@ efficiently with less effort.
   [`basic_traits()`](https://glycoverse.github.io/glydet/dev/reference/traits_basic.md)
   by default.
 - [`derive_traits()`](https://glycoverse.github.io/glydet/dev/reference/derive_traits.md)
-  now returns a
-  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
-  object with the “traitomics” type for glycomics data, and
-  “traitproteomics” type for glycoproteomics data, instead of
-  “traitomics” for all input.
+  now returns a `glyexp::experiment()` object with the “traitomics” type
+  for glycomics data, and “traitproteomics” type for glycoproteomics
+  data, instead of “traitomics” for all input.
 
 ### Minor improvements and bug fixes
 

@@ -136,9 +136,6 @@ library(SummarizedExperiment)
 #> The following objects are masked from ‘package:matrixStats’:
 #> 
 #>     anyMissing, rowMedians
-#> The following object is masked from ‘package:glyexp’:
-#> 
-#>     samples
 
 # Compare rowData columns before and after adding meta-properties
 gp_se <- real_experiment |>

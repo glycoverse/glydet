@@ -121,9 +121,6 @@ library(SummarizedExperiment)
 #> The following objects are masked from 'package:matrixStats':
 #> 
 #>     anyMissing, rowMedians
-#> The following object is masked from 'package:glyexp':
-#> 
-#>     samples
 library(glyclean)
 #> 
 #> Attaching package: 'glyclean'
@@ -204,7 +201,7 @@ glyco_se <- auto_clean(real_experiment2)  # Preprocess the data
 #> 
 #> ── Correcting batch effects ──
 #> 
-#> ℹ Batch column batch not found in sample_info. Skipping batch correction.
+#> ℹ Batch column batch not found in `colData()`. Skipping batch correction.
 #> ✔ Batch correction completed.
 glyco_se
 #> 
@@ -428,17 +425,18 @@ gp_se <- auto_clean(glyexp::real_experiment)
 #> 
 #> ── Aggregating data ──
 #> 
+#> ℹ Aggregation dropped the following `rowData` columns: peptide and
+#>   peptide_site.
 #> ✔ Aggregation completed.
 #> 
-#> ── Normalizing data again ──
 #> 
-#> ℹ Normalization method: `normalize_median()`
-#> ℹ Reason: default for "glycoproteomics".
-#> ✔ Normalization completed.
 #> 
 #> ── Correcting batch effects ──
 #> 
-#> ℹ Batch column batch not found in sample_info. Skipping batch correction.
+#> 
+#> 
+#> ℹ Batch column batch not found in `colData()`. Skipping batch correction.
+#> 
 #> ✔ Batch correction completed.
 gp_se
 #> 

@@ -8,6 +8,8 @@ Entry points for the package.
   : Calculate Derived Traits
 - [`quantify_motifs()`](https://glycoverse.github.io/glydet/dev/reference/quantify_motifs.md)
   : Quantify Motifs in an Experiment
+- [`decompose_motifs()`](https://glycoverse.github.io/glydet/dev/reference/decompose_motifs.md)
+  : Quantify mutually exclusive motif contexts
 
 ## Out-of-box trait sets
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">glydet</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.15.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.15.0.9002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -20,6 +20,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/custom-traits.html">Defining Custom Traits</a></li>
+    <li><a class="dropdown-item" href="../articles/motif-redistribution.html">Where did the LacNAc go?</a></li>
     <li><a class="dropdown-item" href="../articles/quantify-motifs.html">Quantifying Glycan Motifs</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -38,13 +39,16 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="glydet-development-version">glydet (development version)<a class="anchor" aria-label="anchor" href="#glydet-development-version"></a></h2>
-</div>
+<ul><li>
+<code><a href="../reference/decompose_motifs.html">decompose_motifs()</a></code> now accepts fixed generic topologies such as those in <code><a href="https://glycoverse.github.io/glyexp/reference/real_experiment.html" class="external-link">glyexp::real_experiment</a></code> with generic motifs and records the matching resolution. (#36)</li>
+<li>New <code><a href="../reference/decompose_motifs.html">decompose_motifs()</a></code> quantifies mutually exclusive motif contexts and residuals per glycome or glycosite, retaining carrier coverage and sample annotations. (#36)</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.15.0" id="glydet-0150">glydet 0.15.0<a class="anchor" aria-label="anchor" href="#glydet-0150"></a></h2>
 <div class="section level3">
 <h3 id="breaking-changes-0-15-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-15-0"></a></h3>
 <ul><li>
-<code><a href="../reference/add_meta_properties.html">add_meta_properties()</a></code>, <code><a href="../reference/derive_traits.html">derive_traits()</a></code>, and <code><a href="../reference/quantify_motifs.html">quantify_motifs()</a></code> no longer accept <code><a href="https://glycoverse.github.io/glyexp/reference/experiment.html" class="external-link">glyexp::experiment()</a></code> inputs. Supply a <code>GlycomicSE</code> or <code>GlycoproteomicSE</code>. Trait and motif results use <code>SummarizedExperiment</code>. (#35)</li>
+<code><a href="../reference/add_meta_properties.html">add_meta_properties()</a></code>, <code><a href="../reference/derive_traits.html">derive_traits()</a></code>, and <code><a href="../reference/quantify_motifs.html">quantify_motifs()</a></code> no longer accept <code>glyexp::experiment()</code> inputs. Supply a <code>GlycomicSE</code> or <code>GlycoproteomicSE</code>. Trait and motif results use <code>SummarizedExperiment</code>. (#35)</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -81,7 +85,7 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.12.1" id="glydet-0121">glydet 0.12.1<a class="anchor" aria-label="anchor" href="#glydet-0121"></a></h2>
 <ul><li>
-<code><a href="../reference/add_meta_properties.html">add_meta_properties()</a></code>, <code><a href="../reference/derive_traits.html">derive_traits()</a></code>, and <code><a href="../reference/quantify_motifs.html">quantify_motifs()</a></code> now work consistently across legacy <code><a href="https://glycoverse.github.io/glyexp/reference/experiment.html" class="external-link">glyexp::experiment()</a></code> and current <code>SummarizedExperiment</code> containers.</li>
+<code><a href="../reference/add_meta_properties.html">add_meta_properties()</a></code>, <code><a href="../reference/derive_traits.html">derive_traits()</a></code>, and <code><a href="../reference/quantify_motifs.html">quantify_motifs()</a></code> now work consistently across legacy <code>glyexp::experiment()</code> and current <code>SummarizedExperiment</code> containers.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.12.0" id="glydet-0120">glydet 0.12.0<a class="anchor" aria-label="anchor" href="#glydet-0120"></a></h2>
@@ -96,7 +100,7 @@
 <h3 id="new-features-0-12-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-12-0"></a></h3>
 <ul><li>Add <code><a href="../reference/make_trait.html">make_traits()</a></code> and <code><a href="../reference/explain_trait.html">explain_traits()</a></code> to create or explain multiple traits in a batch while preserving names and marking individual unrecognized entries as <code>NA</code>. (#25)</li>
 <li>
-<code><a href="../reference/add_meta_properties.html">add_meta_properties()</a></code>, <code><a href="../reference/derive_traits.html">derive_traits()</a></code>, and <code><a href="../reference/quantify_motifs.html">quantify_motifs()</a></code> now accept <code><a href="https://glycoverse.github.io/glyexp/reference/GlycomicSE.html" class="external-link">glyexp::GlycomicSE</a></code> and <code><a href="https://glycoverse.github.io/glyexp/reference/GlycoproteomicSE.html" class="external-link">glyexp::GlycoproteomicSE</a></code> inputs. The implementation operates natively on <code>SummarizedExperiment</code>, while existing <code><a href="https://glycoverse.github.io/glyexp/reference/experiment.html" class="external-link">glyexp::experiment()</a></code> inputs retain their previous return type. (#23)</li>
+<code><a href="../reference/add_meta_properties.html">add_meta_properties()</a></code>, <code><a href="../reference/derive_traits.html">derive_traits()</a></code>, and <code><a href="../reference/quantify_motifs.html">quantify_motifs()</a></code> now accept <code><a href="https://glycoverse.github.io/glyexp/reference/GlycomicSE.html" class="external-link">glyexp::GlycomicSE</a></code> and <code><a href="https://glycoverse.github.io/glyexp/reference/GlycoproteomicSE.html" class="external-link">glyexp::GlycoproteomicSE</a></code> inputs. The implementation operates natively on <code>SummarizedExperiment</code>, while existing <code>glyexp::experiment()</code> inputs retain their previous return type. (#23)</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -162,7 +166,7 @@
 <div class="section level3">
 <h3 id="new-features-0-10-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-10-0"></a></h3>
 <ul><li>
-<code><a href="../reference/quantify_motifs.html">quantify_motifs()</a></code> now supports <code>dynamic_motifs()</code> and <code>branch_motifs()</code> from glymotif.</li>
+<code><a href="../reference/quantify_motifs.html">quantify_motifs()</a></code> now supports <code><a href="https://glycoverse.github.io/glymotif/reference/dynamic_motifs.html" class="external-link">dynamic_motifs()</a></code> and <code><a href="https://glycoverse.github.io/glymotif/reference/branch_motifs.html" class="external-link">branch_motifs()</a></code> from glymotif.</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -309,7 +313,7 @@
 <li>
 <code><a href="../reference/derive_traits.html">derive_traits()</a></code> now uses <code><a href="../reference/traits_basic.html">basic_traits()</a></code> by default.</li>
 <li>
-<code><a href="../reference/derive_traits.html">derive_traits()</a></code> now returns a <code><a href="https://glycoverse.github.io/glyexp/reference/experiment.html" class="external-link">glyexp::experiment()</a></code> object with the “traitomics” type for glycomics data, and “traitproteomics” type for glycoproteomics data, instead of “traitomics” for all input.</li>
+<code><a href="../reference/derive_traits.html">derive_traits()</a></code> now returns a <code>glyexp::experiment()</code> object with the “traitomics” type for glycomics data, and “traitproteomics” type for glycoproteomics data, instead of “traitomics” for all input.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="minor-improvements-and-bug-fixes-0-4-0">Minor improvements and bug fixes<a class="anchor" aria-label="anchor" href="#minor-improvements-and-bug-fixes-0-4-0"></a></h3>
