@@ -1,6 +1,6 @@
 Package: glydet
 Title: Describe Glycosylation Structural Properties in a Site Specific Manner
-Version: 0.15.0.9001
+Version: 0.15.0.9002
 Authors@R: 
     person("Bin", "Fu", , "23110220018@m.fudan.edu.cn", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0001-8567-2997"))
@@ -29,7 +29,7 @@ Imports:
     checkmate,
     cli,
     dplyr,
-    glymotif (>= 1.0.1.9001),
+    glymotif (>= 1.0.1.9002),
     glyparse (>= 0.8.1),
     glyrepr (>= 1.1.0),
     lifecycle,

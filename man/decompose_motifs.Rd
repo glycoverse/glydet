@@ -47,7 +47,8 @@ defined relative profiles) for log-ratio comparisons.
 identifiers and annotations where applicable. Row names identify parts
 across sites. \code{metadata()$motif_decomposition} records the source assay,
 feature order and structures, part count matrix, graph nodes and edges,
-method and linkage policy. This records the original construction even
+method, input residue resolution (\code{mono_type}), effective topology-only
+matching (\code{topology_only}) and linkage policy. This records the original construction even
 after subsetting. Keep all rows for each parent used in downstream tests.
 }
 \description{
@@ -57,8 +58,12 @@ quantified separately by protein and glycosite.
 }
 \details{
 The motif vocabulary and containment graph are determined once from the
-input structures. Supply resolved glycans. Missing or floating structures
-cannot define mutually exclusive occurrences. A part counts occurrences of
+input structures. A fixed topology is sufficient for generic motifs such
+as \verb{Hex(??-?)HexNAc(??-}. Use fully unlinked patterns or explicitly set
+\code{ignore_linkages = TRUE}. These counts describe residue classes and branches.
+They do not distinguish specific isomers, linkages or anomers. Missing
+structures and floating groups cannot define mutually exclusive occurrences.
+A part counts occurrences of
 its parent, even when a child has several copies of the parent. Only the
 observed combinations and an explicit own part are materialized. A leaf
 has just its own part. The full set of columns is shared across sites.
@@ -87,6 +92,14 @@ x <- glyexp::GlycomicSE(
 motifs <- c(LacNAc = "Gal(b1-4)GlcNAc", sialyl = "Neu5Ac(a2-3)Gal(b1-4)GlcNAc")
 parts <- decompose_motifs(x, motifs)
 assay(parts)[rowData(parts)$parent == "LacNAc", ]
+
+# Generic topologies at individual glycosites
+topology <- c(
+  HN = "Hex(??-?)HexNAc(??-",
+  SHN = "NeuAc(??-?)Hex(??-?)HexNAc(??-"
+)
+gp <- glyexp::real_experiment[1:20, ]
+decompose_motifs(gp, topology, ignore_linkages = TRUE)
 }
 \seealso{
 \code{\link[glymotif:motif_dag]{glymotif::motif_parts()}}, \code{\link[=quantify_motifs]{quantify_motifs()}}

@@ -142,3 +142,46 @@ test_that("parsed definitions and extracted motifs work, invalid abundance fails
   SummarizedExperiment::assay(exp)[1, 1] <- Inf
   expect_error(decompose_motifs(exp, m), "non-negative")
 })
+
+test_that("generic topology parts agree with site-specific marginal quantification", {
+  exp <- glyexp::real_experiment[1:20, ]
+  motifs <- c(
+    HN = "Hex(??-?)HexNAc(??-",
+    SHN = "NeuAc(??-?)Hex(??-?)HexNAc(??-",
+    FHN = "Hex(??-?)[dHex(??-?)]HexNAc(??-"
+  )
+  for (method in c("relative", "absolute")) {
+    y <- decompose_motifs(exp, motifs, method, ignore_linkages = TRUE)
+    details <- S4Vectors::metadata(y)$motif_decomposition
+    expect_identical(details$mono_type, "generic")
+    expect_true(details$topology_only)
+    expect_true(details$ignore_linkages)
+    expect_identical(details$source_ids, rownames(exp))
+    expect_identical(
+      SummarizedExperiment::colData(y),
+      SummarizedExperiment::colData(exp)
+    )
+    expect_setequal(details$edges$child, c("SHN", "FHN"))
+    r <- test_var_info(y)
+    marginal <- quantify_motifs(exp, motifs, method, ignore_linkages = TRUE)
+    mr <- test_var_info(marginal)
+    k <- paste(r$protein, r$protein_site, r$parent)
+    target <- paste(mr$protein, mr$protein_site, mr$trait)
+    sums <- rowsum(SummarizedExperiment::assay(y), k)[target, , drop = FALSE]
+    ok <- is.finite(sums)
+    expect_true(any(ok))
+    expect_equal(sums[ok], SummarizedExperiment::assay(marginal)[ok])
+    expect_equal(
+      SummarizedExperiment::assay(y),
+      SummarizedExperiment::assay(decompose_motifs(exp, motifs, method))
+    )
+  }
+  expect_error(
+    decompose_motifs(
+      exp,
+      c(specific = "Gal(b1-4)GlcNAc"),
+      ignore_linkages = TRUE
+    ),
+    "generic motifs"
+  )
+})

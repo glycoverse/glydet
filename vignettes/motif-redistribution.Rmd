@@ -132,7 +132,48 @@ For two paired groups supply `subject_col`. With more groups use independent
 samples. Check the reported failure reasons before interpreting missing
 p-values.
 
-Only resolved structures are supported. A large vocabulary increases
+## Use generic topologies from glyexp
+
+A fixed tree is enough to decide whether one set of matched nodes covers
+another. The 12 samples of `glyexp::real_experiment` have generic residue
+labels and no resolved linkages. Here HN denotes any Hex attached to a
+HexNAc. SHN adds NeuAc to that Hex, and DHN adds a dHex branch to that
+HexNAc. A Hex can represent several hexoses. These labels alone cannot
+establish LacNAc, a Lewis epitope or a particular linkage.
+
+```{r generic-topology}
+topology_motifs <- c(
+  HN = "Hex(??-?)HexNAc(??-",
+  SHN = "NeuAc(??-?)Hex(??-?)HexNAc(??-",
+  DHN = "Hex(??-?)[dHex(??-?)]HexNAc(??-"
+)
+topology_parts <- decompose_motifs(
+  glyexp::real_experiment, topology_motifs, ignore_linkages = TRUE
+)
+details <- S4Vectors::metadata(topology_parts)$motif_decomposition
+details$edges
+colSums(details$counts)
+topology_fit <- gly_motif_redistribution(topology_parts, group_col = "group")
+sites <- get_tidy_result(topology_fit, "parents")
+hn_sites <- sites[sites$parent == "HN", ]
+table(hn_sites$status, hn_sites$failure_reason, useNA = "ifany")
+```
+
+The example uses the supplied linear abundances directly to demonstrate
+the API. For a study, check feature aggregation, missingness and sample
+preprocessing first. A glycan can carry several HN occurrences, including
+internal and core occurrences. Use alignment constraints when a question
+concerns a particular position. Only observed, complete parent partitions
+with positive totals enter the redistribution test. Sites with sparse or
+constant contexts remain visible with a reason for the missing test.
+
+With fully unlinked motifs as above, omitting `ignore_linkages` gives
+the same counts. Dynamic and branch specifications also work directly
+on unlinked topologies. Resolve floating branches and substituents before
+decomposition, since alternative localizations can change which nodes
+overlap.
+
+A large vocabulary increases
 pairwise matching work, and each site contributes rows for the shared part
 vocabulary. Start with focused motifs or a small `dynamic_motifs(max_size)`
 and inspect carrier coverage before scaling up.
