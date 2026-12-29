@@ -1,6 +1,6 @@
 Package: glydet
 Title: Describe Glycosylation Structural Properties in a Site Specific Manner
-Version: 0.15.0.9000
+Version: 0.15.0.9002
 Authors@R: 
     person("Bin", "Fu", , "23110220018@m.fudan.edu.cn", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0001-8567-2997"))
@@ -18,7 +18,7 @@ Suggests:
     testthat (>= 3.0.0),
     glyexp (>= 0.20.0),
     glyclean (>= 0.17.1),
-    glystats (>= 0.15.0),
+    glystats (>= 0.16.0.9001),
     missForest,
     ellmer
 Config/testthat/edition: 3
@@ -29,7 +29,7 @@ Imports:
     checkmate,
     cli,
     dplyr,
-    glymotif (>= 1.0.0),
+    glymotif (>= 1.0.1.9002),
     glyparse (>= 0.8.1),
     glyrepr (>= 1.1.0),
     lifecycle,
@@ -45,3 +45,6 @@ Depends:
     R (>= 4.1)
 VignetteBuilder: knitr
 RoxygenNote: 7.3.3
+Remotes:
+    glycoverse/glymotif@b07a33dbd4e25436c3d3f6ef0ab225507c1a45f3,
+    glycoverse/glystats@cac6611e32effd6a129cd0ed4c4917ebde082f00

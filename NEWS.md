@@ -1,5 +1,8 @@
 # glydet (development version)
 
+* `decompose_motifs()` now accepts fixed generic topologies such as those in `glyexp::real_experiment` with generic motifs and records the matching resolution. (#36)
+* New `decompose_motifs()` quantifies mutually exclusive motif contexts and residuals per glycome or glycosite, retaining carrier coverage and sample annotations. (#36)
+
 # glydet 0.15.0
 
 ## Breaking changes
