@@ -46,5 +46,5 @@ Depends:
 VignetteBuilder: knitr
 RoxygenNote: 7.3.3
 Remotes:
-    glycoverse/glymotif@65dd8c5d43824fac80796720505d84650ab35457,
-    glycoverse/glystats@9164e86ec6d57f73fb27ad0a40d3db8a314535c7
+    glycoverse/glymotif@b07a33dbd4e25436c3d3f6ef0ab225507c1a45f3,
+    glycoverse/glystats@cac6611e32effd6a129cd0ed4c4917ebde082f00
