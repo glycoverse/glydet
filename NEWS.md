@@ -1,5 +1,7 @@
 # glydet (development version)
 
+* New `decompose_motifs()` quantifies mutually exclusive motif contexts and residuals per glycome or glycosite, retaining carrier coverage and sample annotations.
+
 # glydet 0.15.0
 
 ## Breaking changes

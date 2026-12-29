@@ -259,12 +259,7 @@ quantify_motifs <- function(
   )
 
   # Define the trait functions
-  factory <- switch(method, absolute = wsum, relative = wmean)
-  trait_fns <- vector("list", length(mp_cols))
-  names(trait_fns) <- mp_cols
-  for (i in seq_along(mp_cols)) {
-    trait_fns[[i]] <- factory(!!rlang::sym(mp_cols[[i]]))
-  }
+  trait_fns <- .motif_quantifiers(mp_cols, method)
 
   # Calculate the traits
   trait_exp <- derive_traits(exp2, trait_fns = trait_fns, mp_cols = mp_cols)
@@ -340,4 +335,14 @@ quantify_motifs <- function(
   unnamed <- !nzchar(motif_names)
   motif_names[unnamed] <- fallback_names[unnamed]
   motif_names
+}
+
+.motif_quantifiers <- function(mp_cols, method) {
+  factory <- switch(method, absolute = wsum, relative = wmean)
+  trait_fns <- vector("list", length(mp_cols))
+  names(trait_fns) <- mp_cols
+  for (i in seq_along(mp_cols)) {
+    trait_fns[[i]] <- factory(!!rlang::sym(mp_cols[[i]]))
+  }
+  trait_fns
 }

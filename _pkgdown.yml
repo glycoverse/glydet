@@ -12,6 +12,7 @@ reference:
   contents:
   - derive_traits
   - quantify_motifs
+  - decompose_motifs
 - title: "Out-of-box trait sets"
   desc: >
     Curated sets of derived traits for out-of-box use.

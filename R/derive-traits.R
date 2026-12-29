@@ -200,12 +200,7 @@ derive_traits <- function(
   expr_mat <- .get_expr_mat(exp)
   var_info <- .get_var_info(exp)
   mp_tbl <- .get_mps(exp, mp_fns, mp_cols)
-  glycosites <- stringr::str_c(
-    var_info[["protein"]],
-    var_info[["protein_site"]],
-    sep = "@"
-  )
-  splits <- split(seq_along(glycosites), glycosites)
+  splits <- .glycosite_indices(var_info)
 
   derive_one_site <- function(site_idx) {
     site_expr_mat <- expr_mat[site_idx, , drop = FALSE]
@@ -340,4 +335,13 @@ derive_traits <- function(
   rownames(res_mat) <- names(trait_fns)
   colnames(res_mat) <- colnames(expr_mat)
   res_mat
+}
+
+.glycosite_indices <- function(var_info) {
+  glycosites <- stringr::str_c(
+    var_info[["protein"]],
+    var_info[["protein_site"]],
+    sep = "@"
+  )
+  split(seq_along(glycosites), glycosites)
 }
